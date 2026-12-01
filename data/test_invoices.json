@@ -1,0 +1,24 @@
+
+[
+  {
+    "test_id": "TC-001",
+    "scenario": "Clean invoice",
+    "document": "Vendor: Atlas Office GmbH\nInvoice: INV-2026-001\nDate: 2026-12-01\nAmount: EUR 2400.00\nPO: PO-2026-101\nPayment terms: 30 days\nDescription: Office equipment",
+    "expected_risk": "LOW",
+    "expected_status": "AUTO_APPROVED"
+  },
+  {
+    "test_id": "TC-002",
+    "scenario": "Incomplete invoice",
+    "document": "Vendor: Northstar Services GmbH\nInvoice: INV-2026-002\nDate: 2026-12-01\nAmount: EUR 4200.00\nPO: Not provided\nDescription: Consulting services",
+    "expected_risk": "MEDIUM",
+    "expected_status": "PENDING_REVIEW"
+  },
+  {
+    "test_id": "TC-003",
+    "scenario": "Policy violation",
+    "document": "Vendor: Meridian Systems GmbH\nInvoice: INV-2026-003\nDate: 2026-12-01\nAmount: EUR 18000.00\nPO: PO-2026-103\nPayment terms: 30 days\nDescription: Enterprise software services",
+    "expected_risk": "HIGH",
+    "expected_status": "ESCALATED"
+  }
+]

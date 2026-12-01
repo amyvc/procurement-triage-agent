@@ -1,0 +1,22 @@
+{
+  "policy_id": "PROC-001",
+  "policy_version": "1.0",
+  "confidence_threshold": 85,
+  "max_auto_approval_amount": 10000,
+  "allowed_currencies": ["EUR"],
+  "required_fields": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "amount",
+    "currency",
+    "purchase_order"
+  ],
+  "auto_approval_risk_levels": ["LOW"],
+  "human_review": {
+    "enabled": true,
+    "allow_override": true,
+    "require_justification": true
+  },
+  "fail_closed": true
+}
