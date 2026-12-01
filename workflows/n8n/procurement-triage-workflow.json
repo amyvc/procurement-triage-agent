@@ -1,0 +1,239 @@
+{
+  "name": "Enterprise Procurement Triage",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -112
+      ],
+      "id": "c5dd567f-ed16-4d67-a4ec-7c8e5b9cfd7a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e28075e-57bf-4da3-83b7-93269559e791",
+              "name": "document",
+              "value": "Vendor: Meridian Systems GmbH\nInvoice: INV-003\nDate: 2026-12-01\nAmount: EUR 18000.00\nPO: PO-103",
+              "type": "string"
+            },
+            {
+              "id": "9a7dbaa5-3a43-4c22-913c-e0c477156691",
+              "name": "extraction_mode",
+              "value": "LLM",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -320,
+        -112
+      ],
+      "id": "bef15f07-83a0-48f8-bf76-93cebbf1280e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/triage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "document",
+              "value": "={{ $json.document }}"
+            },
+            {
+              "name": "extraction_mode",
+              "value": "={{ $json.extraction_mode }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -96,
+        -112
+      ],
+      "id": "725f0626-9585-45ca-9179-0cec9f2c198f",
+      "name": "Process Invoice"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.workflow_status }}",
+                    "rightValue": "AUTO_APPROVED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b84b3024-9b2d-4956-87a9-d9a55e68ee7b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Auto Approved"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "17a3f29f-029b-46b7-9158-82ce35035ac8",
+                    "leftValue": "={{ $json.workflow_status }}",
+                    "rightValue": "PENDING_REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Human Review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0bf88aa3-fd1b-41fe-a111-5fbae18b9453",
+                    "leftValue": "={{ $json.workflow_status }}",
+                    "rightValue": "ESCALATED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Escalated"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "29977baf-1d57-40e7-b92c-b5d19ffdc1d0",
+                    "leftValue": "={{ $json.workflow_status }}",
+                    "rightValue": "FAILED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Processing Failed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        128,
+        -112
+      ],
+      "id": "ce2b3054-4440-416a-9a65-629ab13d6e36",
+      "name": "Decision Routing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Process Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Invoice": {
+      "main": [
+        [
+          {
+            "node": "Decision Routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "11a67b0f-a4ec-4899-9d42-ff5ebae847ff",
+  "meta": {
+    "instanceId": "94d10d8807e895e81b66a5708311645edf776608cb2e53442e997efe68bbc87c"
+  },
+  "nodeGroups": [],
+  "id": "xg1yKNNWCV81kAxV",
+  "tags": []
+}

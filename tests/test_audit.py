@@ -70,3 +70,49 @@ def test_empty_metrics():
 
     assert metrics["total_cases"] == 0
     assert metrics["straight_through_processing_rate"] == 0
+
+
+def test_llm_telemetry():
+    case = process_document(TEST_CASES[0]["document"])
+
+    # Simulated LLM metadata for offline testing
+    case.extraction_method = "LLM"
+    case.model_name = "test-model"
+    case.input_tokens = 230
+    case.output_tokens = 312
+    case.total_tokens = 542
+
+    metrics = calculate_metrics([case])
+
+    assert metrics["llm_tokens_used"] == 542
+    assert metrics["llm_input_tokens"] == 230
+    assert metrics["llm_output_tokens"] == 312
+    assert metrics["llm_cases"] == 1
+    assert metrics["rule_based_cases"] == 0
+
+
+def test_rule_based_token_usage():
+    case = process_document(TEST_CASES[0]["document"])
+
+    metrics = calculate_metrics([case])
+
+    assert metrics["llm_tokens_used"] == 0
+    assert metrics["rule_based_cases"] == 1
+
+
+def test_llm_audit_metadata():
+    from src.audit import log_extraction
+
+    case = process_document(TEST_CASES[0]["document"])
+
+    case.extraction_method = "LLM"
+    case.model_name = "test-model"
+    case.total_tokens = 542
+
+    log_extraction(case)
+
+    event = case.audit_log[-1]
+
+    assert event["details"]["extraction_method"] == "LLM"
+    assert event["details"]["total_tokens"] == 542
+    assert event["details"]["model_name"] == "test-model"

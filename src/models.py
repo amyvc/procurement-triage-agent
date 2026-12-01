@@ -50,3 +50,9 @@ class TriageCase(BaseModel):
     reviewer_id: str | None = None
     reviewer_justification: str | None = None
     audit_log: list[dict] = Field(default_factory=list)
+    extraction_method: str = "RULE_BASED"
+    model_name: str | None = None
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+    total_tokens: int = Field(default=0, ge=0)
+    extraction_evidence: dict[str, str] = Field(default_factory=dict)

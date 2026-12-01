@@ -27,6 +27,8 @@ def log_event(
 
     return case
 
+# This ensures that each extraction event identifies
+# which engine and model were used.
 
 def log_extraction(case: TriageCase) -> TriageCase:
     return log_event(
@@ -34,11 +36,17 @@ def log_extraction(case: TriageCase) -> TriageCase:
         event_type="EXTRACTION_COMPLETED",
         actor="EXTRACTION_ENGINE",
         details={
+            "extraction_method": case.extraction_method,
+            "model_name": case.model_name,
             "confidence_score": case.confidence_score,
             "processing_latency_ms": case.processing_latency_ms,
-            "extraction_method": "RULE_BASED",
+            "input_tokens": case.input_tokens,
+            "output_tokens": case.output_tokens,
+            "total_tokens": case.total_tokens,
+            "extraction_evidence": dict(case.extraction_evidence),
         },
     )
+
 
 
 def log_policy_decision(case: TriageCase) -> TriageCase:
@@ -113,6 +121,24 @@ def calculate_metrics(cases: list[TriageCase]) -> dict:
         "audit_event_count": sum(
             len(c.audit_log) for c in cases
         ),
-        "llm_tokens_used": 0,
-        "estimated_llm_cost_eur": 0.0,
+        
+        "llm_tokens_used": sum(
+            c.total_tokens for c in cases
+        ),
+        "llm_input_tokens": sum(
+            c.input_tokens for c in cases
+        ),
+        "llm_output_tokens": sum(
+            c.output_tokens for c in cases
+        ),
+        "llm_cases": sum(
+            c.extraction_method == "LLM"
+            for c in cases
+        ),
+        "rule_based_cases": sum(
+            c.extraction_method == "RULE_BASED"
+            for c in cases
+        ),
+        "estimated_llm_cost_eur": None,
+
     }

@@ -68,7 +68,26 @@ st.sidebar.metric(
     f"€{policies['max_auto_approval_amount']:,.0f}",
 )
 
-st.sidebar.caption("Extraction mode: Rule-based baseline")
+st.sidebar.subheader("Extraction configuration")
+
+extraction_mode = st.sidebar.radio(
+    "Extraction engine",
+    options=["RULE_BASED", "LLM"],
+    format_func=lambda mode: {
+        "RULE_BASED": "Rule-based baseline",
+        "LLM": "Gemini AI"
+    }[mode],
+)
+
+if extraction_mode == "LLM":
+    st.sidebar.info(
+        "AI-powered extraction enabled. "
+        "Use synthetic documents only."
+    )
+else:
+    st.sidebar.caption(
+        "Deterministic extraction baseline."
+    )
 
 st.sidebar.divider()
 
@@ -90,8 +109,10 @@ st.caption(
 )
 
 st.info(
-    "Prototype using synthetic invoices and deterministic extraction. "
-    "No real payment authorization or LLM processing."
+    "Enterprise AI workflow prototype with rule-based "
+    "and LLM-powered extraction, deterministic policy "
+    "guardrails and human oversight. "
+    "Synthetic data only. No real payment authorization."
 )
 
 
@@ -127,7 +148,10 @@ if st.button(
 ):
     try:
         with st.spinner("Processing invoice..."):
-            case = process_document(document)
+            case = process_document(
+            document,
+            extraction_mode=extraction_mode,
+)
 
         st.session_state.cases.append(case)
         st.session_state.selected_case_id = case.case_id
@@ -253,6 +277,26 @@ right.metric(
 )
 
 st.progress(case.confidence_score / 100)
+st.subheader("Extraction telemetry")
+
+t1, t2, t3, t4 = st.columns(4)
+
+t1.metric("Extraction engine", case.extraction_method)
+t2.metric("Input tokens", case.input_tokens)
+t3.metric("Output tokens", case.output_tokens)
+t4.metric("Total tokens", case.total_tokens)
+
+if case.model_name:
+    st.caption(f"AI model: {case.model_name}")
+
+st.caption(
+    "Confidence represents heuristic field completeness, "
+    "not validated extraction accuracy."
+)
+
+if case.extraction_evidence:
+    with st.expander("Supporting document evidence"):
+        st.json(case.extraction_evidence)
 
 status = case.workflow_status
 
