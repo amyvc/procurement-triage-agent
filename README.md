@@ -305,6 +305,19 @@ Processing failures block automatic approval rather than silently bypassing busi
 - Prompt injection testing is preliminary.
 - Production scalability and security have not been validated.
 
+### Security Notice
+
+This prototype is intended for local development and
+demonstration purposes only.
+
+- Do not expose n8n, FastAPI or Streamlit directly to
+  the public internet.
+- Use supported, security-patched dependency versions.
+- Review dependency security advisories regularly.
+- Do not process real or confidential procurement data.
+- Production authentication and access controls are
+  not implemented.
+
 ## Future Roadmap
 
 - Expanded evaluation datasets and adversarial testing.
@@ -344,3 +357,22 @@ The project demonstrates the translation of AI capabilities into configurable, m
 ### n8n Workflow Orchestration
 
 ![n8n Workflow](docs/screenshots/n8n-workflow.png)
+
+## Security Validation
+
+The prototype underwent a pre-publication security review covering:
+
+- Credential exposure and Git history scanning.
+- Sensitive file exclusion.
+- n8n workflow sanitization.
+- Synthetic data and screenshot privacy.
+- Python dependency vulnerability assessment using pip-audit.
+- Static application security analysis using Bandit.
+
+Bandit scanned 1,087 lines of application code with no detected security issues, skipped files or suppressed findings.
+
+These checks do not constitute production security certification.
+
+## License
+
+This project is released under the MIT License. See the [LICENSE](LICENSE) file for details.
