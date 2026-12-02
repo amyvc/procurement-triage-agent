@@ -369,7 +369,7 @@ The prototype underwent a pre-publication security review covering:
 - Python dependency vulnerability assessment using pip-audit.
 - Static application security analysis using Bandit.
 
-Bandit scanned 1,087 lines of application code with no detected security issues, skipped files or suppressed findings.
+Bandit scanned the application code with no detected security issues, skipped files or suppressed findings.
 
 These checks do not constitute production security certification.
 
